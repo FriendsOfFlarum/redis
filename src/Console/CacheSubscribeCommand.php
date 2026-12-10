@@ -20,6 +20,7 @@ use FoF\Redis\Configuration;
 use FoF\Redis\Overrides\RedisManager;
 use Illuminate\Support\Arr;
 use Predis\Connection\NodeConnectionInterface;
+use Predis\Connection\Replication\ReplicationInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -146,8 +147,15 @@ class CacheSubscribeCommand extends AbstractCommand
             } elseif ($client instanceof \Predis\Client) {
                 // Predis: create a new client with read_write_timeout=0 for the same reason
                 // Use all original connection parameters (handles tcp, unix sockets, tls, etc.)
-                /** @var NodeConnectionInterface $nodeConnection */
                 $nodeConnection = $client->getConnection();
+
+                // Sentinel kills client connections on a master it demotes, so the subscriber exits and the next cron run reconnects to the new master.
+                if ($nodeConnection instanceof ReplicationInterface) {
+                    $nodeConnection = $nodeConnection->getMaster()
+                        ?? throw new \RuntimeException('The replication has no master to subscribe on');
+                }
+
+                /** @var NodeConnectionInterface $nodeConnection */
                 $params = $nodeConnection->getParameters();
                 $pubsubClient = new \Predis\Client(
                     array_merge($params->toArray(), ['read_write_timeout' => 0])
