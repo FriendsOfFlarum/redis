@@ -17,9 +17,9 @@ use Flarum\Extend\ExtenderInterface;
 use Flarum\Extension\Extension;
 use Flarum\Foundation\Event\ClearingCache;
 use Flarum\Foundation\Paths;
+use Flarum\Testing\integration\ConsoleTestCase;
 use FoF\Redis\Extend\Redis;
 use FoF\Redis\Overrides\RedisManager;
-use Flarum\Testing\integration\ConsoleTestCase;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Redis\Factory;
@@ -139,6 +139,7 @@ class PubSubPrefixTest extends ConsoleTestCase
 
     /**
      * @test
+     *
      * @dataProvider drivers
      */
     public function the_subscriber_listens_on_the_prefixed_channel(string $driver)
@@ -172,6 +173,7 @@ class PubSubPrefixTest extends ConsoleTestCase
 
     /**
      * @test
+     *
      * @dataProvider drivers
      */
     public function cache_clears_publish_on_the_prefixed_channel(string $driver)
