@@ -18,6 +18,7 @@ use FoF\Redis\Configuration;
 use FoF\Redis\Overrides\RedisManager;
 use FoF\Redis\RedisServerInfo;
 use Illuminate\Support\Arr;
+use Predis\Command\Processor\KeyPrefixProcessor;
 use Symfony\Component\Console\Command\Command;
 
 class RedisInfoCommand extends AbstractCommand
@@ -77,8 +78,6 @@ class RedisInfoCommand extends AbstractCommand
             return;
         }
 
-        $this->output->writeln('<info>Pub/sub channel:</info> '.$channel);
-
         try {
             /** @var RedisManager $manager */
             $manager = resolve(RedisManager::class);
@@ -91,22 +90,29 @@ class RedisInfoCommand extends AbstractCommand
             // string and mangles an array ("Array to string conversion").
             // Branch on the client so each gets the form it accepts. Both then
             // return an associative [channel => count] map.
+            // phpredis prefixes NUMSUB's channels with the key prefix; predis doesn't.
             if ($client instanceof \Redis) {
+                $prefixed = $client->getOption(\Redis::OPT_PREFIX).$channel;
                 /** @var array<string, int> $numsub */
                 $numsub = $client->pubsub('numsub', [$channel]);
             } elseif ($client instanceof \Predis\Client) {
+                $processor = $client->getOptions()->prefix;
+                $prefixed = ($processor instanceof KeyPrefixProcessor ? $processor->getPrefix() : '').$channel;
                 /** @var array<string, int> $numsub */
-                $numsub = $client->pubsub('numsub', $channel);
+                $numsub = $client->pubsub('numsub', $prefixed);
             } else {
+                $this->output->writeln('<info>Pub/sub channel:</info> '.$channel);
                 $this->output->writeln('<comment>Pub/sub subscriber count unavailable: unsupported Redis client '.get_class($client).'</comment>');
 
                 return;
             }
 
-            $count = $numsub[$channel] ?? 0;
+            $this->output->writeln('<info>Pub/sub channel:</info> '.$prefixed);
+            $count = $numsub[$prefixed] ?? 0;
 
             $this->output->writeln('<info>Pub/sub subscribers:</info> '.$count);
         } catch (\Throwable $e) {
+            $this->output->writeln('<info>Pub/sub channel:</info> '.($prefixed ?? $channel));
             $this->output->writeln('<comment>Pub/sub subscriber count unavailable: '.$e->getMessage().'</comment>');
         }
     }

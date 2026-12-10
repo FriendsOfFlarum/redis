@@ -157,8 +157,11 @@ class CacheSubscribeCommand extends AbstractCommand
 
                 /** @var NodeConnectionInterface $nodeConnection */
                 $params = $nodeConnection->getParameters();
+                // Predis prefixes SUBSCRIBE channels as it does PUBLISH ones, so the subscriber needs the publisher's key prefix.
+                $options = $client->getOptions();
                 $pubsubClient = new \Predis\Client(
-                    array_merge($params->toArray(), ['read_write_timeout' => 0])
+                    array_merge($params->toArray(), ['read_write_timeout' => 0]),
+                    isset($options->prefix) ? ['prefix' => $options->prefix] : []
                 );
                 $this->subscribePredis($pubsubClient, $podId);
             } else {
