@@ -13,7 +13,7 @@ Install manually with composer:
 composer require fof/redis:"*"
 ```
 
-If Composer refuses `predis/predis` because of security advisory `PKSA-rsrk-k4fb-2km5`: that advisory was fixed in predis 3.7.0, but it's listed for every 3.x release ([predis/predis#1788](https://github.com/predis/predis/issues/1788)). Until it's corrected, add this to your forum's `composer.json` and run the command again:
+If Composer refuses `predis/predis` because of security advisory `PKSA-rsrk-k4fb-2km5`: that advisory was fixed in predis 3.7.0, but it's listed for every 3.x release ([predis/predis#1788](https://github.com/predis/predis/issues/1788)). Until it's corrected, merge this into the `config` block of your forum's `composer.json` and run the command again. If that block already uses Composer's newer `policy.advisories` settings, add the ID under `policy.advisories.ignore-id` instead.
 
 ```json
 "config": {
@@ -215,18 +215,18 @@ return [
 ];
 ```
 
-4. Use a cluster:
+4. Use Redis Sentinel. `host` and `port` point at a sentinel, `service` is the name of the master it monitors, and `password` and `database` apply to the Redis servers the sentinel hands out. To list several sentinels, set `options.sentinels` (e.g. `['10.0.0.1:26379', '10.0.0.2:26379']`) instead of `host` and `port`; if the sentinels require a password, set `options.sentinel_password` (and `options.sentinel_username` for an ACL user). Every command goes to the master, so replicas are only used for failover. Replication always connects through Predis, whether or not the `redis` PHP extension is installed:
 
 ```php
 return [
     (new FoF\Redis\Extend\Redis([
         'host' => '127.0.0.1',
         'password' => null,
-        'port' => 6379,
+        'port' => 26379,
         'database' => 1,
         'options' => [
           'replication' => 'sentinel',
-          'service' => 'mymaster:26379',
+          'service' => 'mymaster',
         ]
     ]))
     ->useDatabaseWith('cache', 1)
