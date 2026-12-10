@@ -13,6 +13,18 @@ Install manually with composer:
 composer require fof/redis:"*"
 ```
 
+If Composer refuses `predis/predis` because of security advisory `PKSA-rsrk-k4fb-2km5`: that advisory was fixed in predis 3.7.0, but it's listed for every 3.x release ([predis/predis#1788](https://github.com/predis/predis/issues/1788)). Until it's corrected, add this to your forum's `composer.json` and run the command again:
+
+```json
+"config": {
+    "audit": {
+        "ignore": {
+            "PKSA-rsrk-k4fb-2km5": "Fixed in predis 3.7.0: https://github.com/predis/predis/issues/1788"
+        }
+    }
+}
+```
+
 ### Set up
 
 In your `extend.php`:
@@ -283,7 +295,7 @@ Simply update the namespace used in your `extend.php` file from `Blomstra\Redis.
 ### Updating
 
 ```sh
-composer update fof/redis
+composer update fof/redis predis/predis
 ```
 
 ### FAQ
