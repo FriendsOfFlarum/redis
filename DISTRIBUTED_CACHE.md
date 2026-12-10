@@ -97,6 +97,10 @@ return [
 ];
 ```
 
+Both Redis clients put the connection's key `prefix`, if one is set, in front of the channel name: with `'prefix' => 'flarum_'` the channel on the wire is `flarum_flarum:cache:invalidate`. Use that name when you inspect it with `redis-cli` (`PUBSUB NUMSUB`, `SUBSCRIBE`). `php flarum redis:info` shows it. Pass `--channel` to `cache:subscribe` without the prefix.
+
+Before this was fixed, a predis subscriber with a prefix listened on the unprefixed channel and missed every message. After upgrading, restart any running `cache:subscribe` process, and remove a prefix added by hand to its `--channel` argument, or the subscriber will listen on a doubly prefixed channel.
+
 ## Requirements
 
 ### Required
