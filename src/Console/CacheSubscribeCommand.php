@@ -17,6 +17,8 @@ use Flarum\Console\AbstractCommand;
 use Flarum\Foundation\Paths;
 use FoF\Redis\Cache\LocalCacheInvalidator;
 use FoF\Redis\Overrides\RedisManager;
+use Predis\Connection\NodeConnectionInterface;
+use Predis\Connection\Replication\ReplicationInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -109,7 +111,21 @@ class CacheSubscribeCommand extends AbstractCommand
                 $this->subscribePhpRedis($client, $podId);
             } elseif ($client instanceof \Predis\Client) {
                 // Predis: create a new client with read_write_timeout=0 for the same reason
-                $params = $client->getConnection()->getParameters();
+                $node = $client->getConnection();
+
+                // Sentinel kills client connections on a master it demotes, so the subscriber exits and the next cron run reconnects to the new master.
+                if ($node instanceof ReplicationInterface) {
+                    /** @var NodeConnectionInterface|null $master MasterSlaveReplication has none without a node in the master role. */
+                    $master = $node->getMaster();
+
+                    if ($master === null) {
+                        throw new \RuntimeException('The replication has no master to subscribe on');
+                    }
+
+                    $node = $master;
+                }
+
+                $params = $node->getParameters();
                 $pubsubClient = new \Predis\Client(
                     array_merge($params->toArray(), ['read_write_timeout' => 0])
                 );

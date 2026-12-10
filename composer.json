@@ -31,7 +31,7 @@
     "require": {
         "flarum/core": "^1.8.13",
         "illuminate/redis": "*",
-        "predis/predis": "*"
+        "predis/predis": "^3.8.0"
     },
     "autoload": {
         "psr-4": {
@@ -44,8 +44,8 @@
         }
     },
     "require-dev": {
-        "flarum/phpstan": "*",
-        "flarum/testing": "*",
+        "flarum/phpstan": "^1.8",
+        "flarum/testing": "^1.8",
         "jetbrains/phpstorm-stubs": "^2025.3"
     },
     "scripts": {
@@ -65,5 +65,15 @@
         "test:unit": "Runs all unit tests.",
         "test:integration": "Runs all integration tests.",
         "test:setup": "Sets up a database for use with integration tests. Execute this only once."
+    },
+    "config": {
+        "audit": {
+            "ignore": {
+                "PKSA-rsrk-k4fb-2km5": "Fixed in predis 3.7.0 (#1735), but the advisory has no upper bound: https://github.com/predis/predis/issues/1788",
+                "PKSA-w9tt-7782-78jx": "Flarum 1 core requires league/flysystem ^1, which has no fixed release; it only affects this package's own installs",
+                "PKSA-f7y1-63y2-26n7": "Flarum 1 core requires nesbot/carbon ^2, which has no fixed release; it only affects this package's own installs",
+                "PKSA-4m8w-st5d-6d84": "Flarum 1 core requires nesbot/carbon ^2, which has no fixed release; it only affects this package's own installs"
+            }
+        }
     }
 }
