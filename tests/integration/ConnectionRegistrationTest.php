@@ -35,6 +35,8 @@ class ConnectionRegistrationTest extends TestCase
     #[Test]
     public function every_connection_is_registered_when_the_cache_store_was_resolved_before_the_extender()
     {
+        $this->flushTestDatabases();
+
         // As an extension's migration does when it writes to the cache while
         // being enabled, before the site's extenders are applied.
         $this->extend(new class() implements ExtenderInterface {

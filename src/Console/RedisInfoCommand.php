@@ -83,14 +83,8 @@ class RedisInfoCommand extends AbstractCommand
             $manager = resolve(RedisManager::class);
             $client = $manager->connection('fof.cache')->client();
 
-            // PUBSUB NUMSUB channel-list. The two supported clients disagree on
-            // how the channel argument must be passed and reject the other's
-            // form: phpredis (\Redis) wants the channels as an array and errors
-            // on a bare string ("Invalid channels value"); predis wants a
-            // string and mangles an array ("Array to string conversion").
-            // Branch on the client so each gets the form it accepts. Both then
-            // return an associative [channel => count] map.
-            // Both prefix NUMSUB's channels with the key prefix (predis since 3.8.2).
+            // phpredis rejects a bare channel and predis mangles an array, so each gets its
+            // own form. Both add the key prefix to the channel themselves.
             if ($client instanceof \Redis) {
                 $prefixed = $client->getOption(\Redis::OPT_PREFIX).$channel;
                 /** @var array<string, int> $numsub */
