@@ -90,7 +90,7 @@ class RedisInfoCommand extends AbstractCommand
             // string and mangles an array ("Array to string conversion").
             // Branch on the client so each gets the form it accepts. Both then
             // return an associative [channel => count] map.
-            // phpredis prefixes NUMSUB's channels with the key prefix; predis doesn't.
+            // Both prefix NUMSUB's channels with the key prefix (predis since 3.8.2).
             if ($client instanceof \Redis) {
                 $prefixed = $client->getOption(\Redis::OPT_PREFIX).$channel;
                 /** @var array<string, int> $numsub */
@@ -99,7 +99,7 @@ class RedisInfoCommand extends AbstractCommand
                 $processor = $client->getOptions()->prefix;
                 $prefixed = ($processor instanceof KeyPrefixProcessor ? $processor->getPrefix() : '').$channel;
                 /** @var array<string, int> $numsub */
-                $numsub = $client->pubsub('numsub', $prefixed);
+                $numsub = $client->pubsub('numsub', $channel);
             } else {
                 $this->output->writeln('<info>Pub/sub channel:</info> '.$channel);
                 $this->output->writeln('<comment>Pub/sub subscriber count unavailable: unsupported Redis client '.get_class($client).'</comment>');
