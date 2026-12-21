@@ -41,11 +41,7 @@ class Settings extends Provider
         $connectionConfig = $rawConfig;
         Arr::forget($connectionConfig, ['pubsub']);
 
-        // Add the settings connection to the Redis manager
-        $container->resolving(Factory::class, function (Factory $manager) use ($connectionConfig) {
-            /** @var RedisManager $manager */
-            $manager->addConnection($this->connection, $connectionConfig);
-        });
+        $this->addConnection($container, $this->connection, $connectionConfig);
 
         // Create a dedicated cache repository for settings using the settings connection
         $container->singleton('cache.settings', function ($container) use ($configuration) {

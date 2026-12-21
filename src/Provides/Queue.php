@@ -29,10 +29,7 @@ class Queue extends Provider
 
     public function __invoke(Configuration $configuration, Container $container): void
     {
-        $container->resolving(Factory::class, function (Factory $manager) use ($configuration) {
-            /** @var RedisManager $manager */
-            $manager->addConnection($this->connection, $configuration->toArray());
-        });
+        $this->addConnection($container, $this->connection, $configuration->toArray());
 
         // Bind as a singleton, matching core's own `flarum.queue.connection`
         // binding. A transient binding would open a fresh Redis connection on

@@ -47,10 +47,7 @@ class Cache extends Provider
         $connectionConfig = $rawConfig;
         Arr::forget($connectionConfig, ['pubsub']);
 
-        $container->resolving(Factory::class, function (Factory $manager) use ($connectionConfig) {
-            /** @var RedisManager $manager */
-            $manager->addConnection($this->connection, $connectionConfig);
-        });
+        $this->addConnection($container, $this->connection, $connectionConfig);
 
         /** @var Dispatcher $events */
         $events = $container->make(Dispatcher::class);

@@ -30,10 +30,7 @@ class Session extends Provider
 
     public function __invoke(Configuration $configuration, Container $container): void
     {
-        $container->resolving(Factory::class, function (Factory $manager) use ($configuration) {
-            /** @var RedisManager $manager */
-            $manager->addConnection($this->connection, $configuration->toArray());
-        });
+        $this->addConnection($container, $this->connection, $configuration->toArray());
 
         $container->singleton('session.redisstore', function ($container) use ($configuration) {
             /** @var RedisManager $manager */
