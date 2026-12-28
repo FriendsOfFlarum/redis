@@ -1,6 +1,7 @@
 {
     "name": "fof/redis",
     "description": "Adds Redis cache, sessions and queue to Flarum",
+    "type": "flarum-library",
     "keywords": [
         "queue", "cache", "session", "redis"
     ],
